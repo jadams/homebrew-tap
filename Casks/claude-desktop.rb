@@ -1,9 +1,9 @@
 cask "claude-desktop" do
   arch arm: "arm64", intel: "amd64"
 
-  version "19.9903.0"
-  sha256 arm64_linux:  "9bcb6ad8c8b1b29314c18665cf85930ae09ff22c95c5d903248b872f6f3b1eab",
-         x86_64_linux: "41a377c18e6e53ce02b7f7b7a2533f150c15613cb59b7a960bda9f839a8628ac"
+  version "19.9903.1"
+  sha256 arm64_linux:  "7bf6ae490c122f41d1ee5a7af7d4c035e87c44eebe346baab8e19bc2153194c0",
+         x86_64_linux: "8b615bee7356063648abccaf8e8213bfd0bea095f57fb25415d0ab207a333ae3"
 
   url "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_#{version}_#{arch}.deb"
   name "Claude"
@@ -16,7 +16,9 @@ cask "claude-desktop" do
   end
 
   # A `.deb` is an `ar` archive, which `unar` can open; the app is in its `data.tar.xz`.
-  container type: :generic_unar, nested: "data.tar.xz"
+  # `:sit` is a `GenericUnar` subclass: `:generic_unar` itself fails in Homebrew's sandboxed
+  # extractor ("Unknown unpack strategy"), so use `:sit` until that is fixed upstream.
+  container type: :sit, nested: "data.tar.xz"
 
   depends_on :linux
 
@@ -52,7 +54,6 @@ cask "claude-desktop" do
     # Refresh the URL handler cache (sign-in opens a `claude://` link), if the desktop keeps one.
     if_path_exists ".local/share/applications/mimeinfo.cache", base: :home do
       run "update-desktop-database",
-          base:           :search_path,
           args:           ["#{Dir.home}/.local/share/applications"],
           writable_paths: [".local/share/applications"],
           writable_base:  :home,
