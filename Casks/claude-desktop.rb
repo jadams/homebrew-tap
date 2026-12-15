@@ -17,9 +17,10 @@ cask "claude-desktop" do
 
   depends_on :linux
   # A `.deb` is an `ar` archive, which `unar` can open; the app is in its `data.tar.xz`.
-  # `:sit` is a `GenericUnar` subclass: `:generic_unar` itself fails in Homebrew's sandboxed
-  # extractor ("Unknown unpack strategy"), so use `:sit` until that is fixed upstream.
-  container type: :sit, nested: "data.tar.xz"
+  # `:generic_unar` fails in Homebrew's sandboxed extractor ("Unknown unpack strategy") and
+  # `:sit` is deprecated, so use `:self_extracting_executable`: a registered, non-deprecated
+  # subclass of `GenericUnar` that unpacks with `unar` the same way.
+  container type: :self_extracting_executable, nested: "data.tar.xz"
 
   binary "usr/lib/claude-desktop/claude-desktop"
   artifact "usr/share/applications/com.anthropic.Claude.desktop",
