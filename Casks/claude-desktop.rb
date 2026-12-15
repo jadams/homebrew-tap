@@ -15,12 +15,11 @@ cask "claude-desktop" do
     regex(/^Version:\s*v?(\d+(?:\.\d+)+)$/i)
   end
 
+  depends_on :linux
   # A `.deb` is an `ar` archive, which `unar` can open; the app is in its `data.tar.xz`.
   # `:sit` is a `GenericUnar` subclass: `:generic_unar` itself fails in Homebrew's sandboxed
   # extractor ("Unknown unpack strategy"), so use `:sit` until that is fixed upstream.
   container type: :sit, nested: "data.tar.xz"
-
-  depends_on :linux
 
   binary "usr/lib/claude-desktop/claude-desktop"
   artifact "usr/share/applications/com.anthropic.Claude.desktop",
@@ -30,7 +29,7 @@ cask "claude-desktop" do
     # Launch through Homebrew's `bin` instead of `/usr/bin`.
     inreplace "usr/share/applications/com.anthropic.Claude.desktop",
               /^(Exec|TryExec)=\S*claude-desktop/,
-              "\\1=#{HOMEBREW_PREFIX}/bin/claude-desktop"
+              "\\1={{HOMEBREW_PREFIX}}/bin/claude-desktop"
 
     # Ubuntu 23.10 and later stop unconfined apps from creating user namespaces,
     # which Electron's sandbox needs. The `.deb` installs an AppArmor profile for this;
@@ -52,6 +51,9 @@ cask "claude-desktop" do
     symlink_tree "usr/share/icons/hicolor", ".local/share/icons/hicolor", target_base: :home
 
     # Refresh the URL handler cache (sign-in opens a `claude://` link), if the desktop keeps one.
+    # Steps run in a sandbox where `~` is a temporary home and there is no home-directory token,
+    # so pass the real path. This tap's casks load on the machine they install on.
+    # rubocop:disable Cask/InstallSteps
     if_path_exists ".local/share/applications/mimeinfo.cache", base: :home do
       run "update-desktop-database",
           args:           ["#{Dir.home}/.local/share/applications"],
@@ -59,6 +61,7 @@ cask "claude-desktop" do
           writable_base:  :home,
           must_succeed:   false
     end
+    # rubocop:enable Cask/InstallSteps
   end
 
   uninstall_postflight_steps do
