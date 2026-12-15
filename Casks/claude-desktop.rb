@@ -48,7 +48,22 @@ cask "claude-desktop" do
 
   postflight_steps do
     # The desktop entry uses `Icon=claude-desktop`, so put the icons in the user's icon theme.
-    symlink_tree "usr/share/icons/hicolor", ".local/share/icons/hicolor", target_base: :home
+    # Casks can't use `symlink_tree`, so link each size the package ships.
+    symlink "usr/share/icons/hicolor/16x16/apps/claude-desktop.png",
+            ".local/share/icons/hicolor/16x16/apps/claude-desktop.png",
+            target_base: :home, remove_on_uninstall: true
+    symlink "usr/share/icons/hicolor/32x32/apps/claude-desktop.png",
+            ".local/share/icons/hicolor/32x32/apps/claude-desktop.png",
+            target_base: :home, remove_on_uninstall: true
+    symlink "usr/share/icons/hicolor/48x48/apps/claude-desktop.png",
+            ".local/share/icons/hicolor/48x48/apps/claude-desktop.png",
+            target_base: :home, remove_on_uninstall: true
+    symlink "usr/share/icons/hicolor/128x128/apps/claude-desktop.png",
+            ".local/share/icons/hicolor/128x128/apps/claude-desktop.png",
+            target_base: :home, remove_on_uninstall: true
+    symlink "usr/share/icons/hicolor/256x256/apps/claude-desktop.png",
+            ".local/share/icons/hicolor/256x256/apps/claude-desktop.png",
+            target_base: :home, remove_on_uninstall: true
 
     # Refresh the URL handler cache (sign-in opens a `claude://` link), if the desktop keeps one.
     # Steps run in a sandbox with a temporary `$HOME` and there is no home-directory token,
@@ -63,12 +78,6 @@ cask "claude-desktop" do
           writable_base:  :home,
           must_succeed:   false
     end
-  end
-
-  uninstall_postflight_steps do
-    remove ".local/share/icons/hicolor/*/apps/claude-desktop.png",
-           base:                    :home,
-           symlink_target_contains: "/Caskroom/claude-desktop/"
   end
 
   zap trash: [
