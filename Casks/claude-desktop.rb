@@ -16,21 +16,60 @@ cask "claude-desktop" do
   end
 
   depends_on :linux
-  # A `.deb` is an `ar` archive, which `unar` can open; the app is in its `data.tar.xz`.
-  # `:generic_unar` fails in Homebrew's sandboxed extractor ("Unknown unpack strategy") and
-  # `:sit` is deprecated, so use `:self_extracting_executable`: a registered, non-deprecated
-  # subclass of `GenericUnar` that unpacks with `unar` the same way.
-  container type: :self_extracting_executable, nested: "data.tar.xz"
+  # Keep the `.deb` as downloaded; `preflight_steps` unpack it without extra dependencies.
+  container type: :naked
 
-  binary "usr/lib/claude-desktop/claude-desktop"
+  binary "claude-desktop.sh", target: "claude-desktop"
   artifact "usr/share/applications/com.anthropic.Claude.desktop",
            target: "~/.local/share/applications/com.anthropic.Claude.desktop"
 
   preflight_steps do
+    # A `.deb` is an `ar` archive holding `data.tar.*`. Homebrew can only open it with `unar`,
+    # which pulls in about 25 formulae, so cut `data.tar.*` out with `dd`, `tail` and `tar`.
+    run "sh",
+        args:           ["-c", <<~SH],
+          set -eu
+          f=$(ls ./*.deb)
+          off=8
+          while :; do
+            name=$(dd if="$f" bs=1 skip="$off" count=16 2>/dev/null | tr -d " /")
+            size=$(dd if="$f" bs=1 skip=$((off + 48)) count=10 2>/dev/null | tr -d " ")
+            [ -n "$size" ] || { echo "no data.tar in $f" >&2; exit 1; }
+            case "$name" in
+              data.tar.xz) z=-J ;;
+              data.tar.zst) z=--zstd ;;
+              data.tar.gz) z=-z ;;
+              data.tar) z= ;;
+              *) z=skip ;;
+            esac
+            if [ "$z" != skip ]; then
+              tail -c +$((off + 61)) "$f" | head -c "$size" | tar -x $z -f -
+              rm -f "$f"
+              exit 0
+            fi
+            off=$((off + 60 + size + size % 2))
+          done
+        SH
+        chdir:          ".",
+        writable_paths: ["."]
+
     # Launch through Homebrew's `bin` instead of `/usr/bin`.
     inreplace "usr/share/applications/com.anthropic.Claude.desktop",
               /^(Exec|TryExec)=\S*claude-desktop/,
               "\\1={{HOMEBREW_PREFIX}}/bin/claude-desktop"
+
+    # Chromium only uses the Secret Service (GNOME Keyring, KWallet 6, oo7, KeePassXC) on desktops
+    # it recognises; elsewhere (niri, Sway, Hyprland) it falls back to plain text and Claude
+    # cannot save sign-ins. Ask for libsecret unless the caller picks a store.
+    write_file "claude-desktop.sh", <<~EOS
+      #!/bin/sh
+      case " $* " in
+        *" --password-store="*) ;;
+        *) set -- --password-store=gnome-libsecret "$@" ;;
+      esac
+      exec "{{staged_path}}/usr/lib/claude-desktop/claude-desktop" "$@"
+    EOS
+    set_permissions "claude-desktop.sh", "0755"
 
     # Ubuntu 23.10 and later stop unconfined apps from creating user namespaces,
     # which Electron's sandbox needs. The `.deb` installs an AppArmor profile for this;
@@ -96,7 +135,8 @@ cask "claude-desktop" do
       sudo cp #{staged_path}/claude-desktop.apparmor /etc/apparmor.d/claude-desktop
       sudo apparmor_parser -r /etc/apparmor.d/claude-desktop
 
-    Cowork runs tasks in a QEMU/KVM virtual machine and needs QEMU, OVMF and virtiofsd:
+    Cowork runs tasks in a QEMU/KVM virtual machine and needs QEMU, OVMF and virtiofsd
+    from your system's packages: it only looks in /usr, so Homebrew's qemu is not found.
       https://code.claude.com/docs/en/desktop-linux#cowork-requirements
   EOS
 end
