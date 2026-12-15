@@ -51,17 +51,18 @@ cask "claude-desktop" do
     symlink_tree "usr/share/icons/hicolor", ".local/share/icons/hicolor", target_base: :home
 
     # Refresh the URL handler cache (sign-in opens a `claude://` link), if the desktop keeps one.
-    # Steps run in a sandbox where `~` is a temporary home and there is no home-directory token,
-    # so pass the real path. This tap's casks load on the machine they install on.
-    # rubocop:disable Cask/InstallSteps
+    # Steps run in a sandbox with a temporary `$HOME` and there is no home-directory token,
+    # so look the real home up in the user database.
     if_path_exists ".local/share/applications/mimeinfo.cache", base: :home do
-      run "update-desktop-database",
-          args:           ["#{Dir.home}/.local/share/applications"],
+      run "sh",
+          args:           [
+            "-c",
+            'update-desktop-database "$(getent passwd "$(id -un)" | cut -d: -f6)/.local/share/applications"',
+          ],
           writable_paths: [".local/share/applications"],
           writable_base:  :home,
           must_succeed:   false
     end
-    # rubocop:enable Cask/InstallSteps
   end
 
   uninstall_postflight_steps do
