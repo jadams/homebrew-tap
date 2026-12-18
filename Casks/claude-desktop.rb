@@ -16,7 +16,9 @@ cask "claude-desktop" do
   end
 
   depends_on :linux
-  # Keep the `.deb` as downloaded; `preflight_steps` unpack it without extra dependencies.
+  # `tar` needs these to unpack the `.deb`'s `data.tar.xz` or `data.tar.zst`; many systems lack them.
+  depends_on formula: ["xz", "zstd"]
+  # Keep the `.deb` as downloaded; `preflight_steps` unpack it without `unar`.
   container type: :naked
 
   binary "claude-desktop.sh", target: "claude-desktop"
@@ -50,6 +52,7 @@ cask "claude-desktop" do
             off=$((off + 60 + size + size % 2))
           done
         SH
+        env:            { "PATH" => "{{HOMEBREW_PREFIX}}/bin:/usr/bin:/bin" },
         chdir:          ".",
         writable_paths: ["."]
 
