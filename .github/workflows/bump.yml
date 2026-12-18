@@ -1,0 +1,76 @@
+# Checks every formula and cask in the tap for a newer upstream version with `brew livecheck`
+# and opens one pull request per outdated package with `brew bump`. Each pull request changes
+# the version, URL and checksums, and the `brew test-bot` workflow then builds and tests it.
+#
+# Pull requests opened with the default GITHUB_TOKEN don't start other workflows, so the tests
+# would not run on them. Add a fine-grained personal access token as the `BUMP_TOKEN` repository
+# secret (this repository only; Contents, Pull requests and Workflows: read and write) so they do.
+# Without it, the workflow falls back to GITHUB_TOKEN, which needs "Allow GitHub Actions to create
+# and approve pull requests" turned on under Settings > Actions > General.
+name: brew bump
+
+on:
+  schedule:
+    # Daily at 06:23 UTC.
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: Formulae or casks to check, space-separated (blank checks the whole tap)
+        required: false
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: brew-bump
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash -xeuo pipefail {0}
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/homebrew/brew:main # zizmor: ignore[unpinned-images]
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      HOMEBREW_DEVELOPER: "1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_GIT_NAME: github-actions[bot]
+      HOMEBREW_GIT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        with:
+          # `brew bump` reads formulae from git, so dependencies like `qtbase` need homebrew/core.
+          core: shallow
+          # `token` lets git push the bump branch; `brew-gh-api-token` lets `brew` open the PR.
+          token: ${{ secrets.BUMP_TOKEN || secrets.GITHUB_TOKEN }}
+          brew-gh-api-token: ${{ secrets.BUMP_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Configure git
+        run: |
+          git config --global user.name "$HOMEBREW_GIT_NAME"
+          git config --global user.email "$HOMEBREW_GIT_EMAIL"
+
+      - name: Open bump pull requests
+        env:
+          TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          # Prints each package's current and latest version, then opens a pull request for
+          # each outdated one. `--no-fork` pushes the bump branch to this repository instead of a fork.
+          # `brew bump` skips a package that already has an open bump pull request.
+          if [[ -n "$PACKAGES" ]]
+          then
+            read -r -a names <<<"$PACKAGES"
+            brew bump --open-pr --no-fork --full-name "${names[@]/#/$TAP_NAME/}"
+          else
+            brew bump --open-pr --no-fork --full-name --tap="$TAP_NAME"
+          fi
