@@ -21,3 +21,14 @@ brew install --cask claude-desktop
 | Cask | Description | Platforms |
 | --- | --- | --- |
 | `claude-desktop` | [Claude Desktop](https://code.claude.com/docs/en/desktop-linux), repackaged from Anthropic's Linux `.deb` | Linux (x86_64, arm64) |
+
+## Automatic updates
+
+The [`brew bump`](.github/workflows/bump.yml) workflow runs daily (and on demand from the Actions tab).
+It uses each package's `livecheck` block to find new upstream versions and opens a pull request per
+outdated formula or cask, which the `brew test-bot` workflow then builds and tests.
+
+For those pull requests to trigger the tests, add a fine-grained personal access token for this
+repository (Contents, Pull requests and Workflows: read and write) as the `BUMP_TOKEN` secret.
+Without it the workflow uses `GITHUB_TOKEN`, which needs "Allow GitHub Actions to create and approve
+pull requests" enabled under Settings > Actions > General, and its pull requests won't run the tests.
