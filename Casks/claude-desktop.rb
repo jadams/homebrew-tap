@@ -15,9 +15,9 @@ cask "claude-desktop" do
     regex(/^Version:\s*v?(\d+(?:\.\d+)+)$/i)
   end
 
-  depends_on :linux
   # `tar` needs these to unpack the `.deb`'s `data.tar.xz` or `data.tar.zst`; many systems lack them.
   depends_on formula: ["xz", "zstd"]
+  depends_on :linux
   # Keep the `.deb` as downloaded; `preflight_steps` unpack it without `unar`.
   container type: :naked
 
