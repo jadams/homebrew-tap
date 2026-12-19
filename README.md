@@ -7,6 +7,7 @@ Custom Homebrew formulae and casks.
 ```sh
 brew tap jadams/tap
 brew install openrgb
+brew install pangolin-cli
 brew install --cask claude-desktop
 ```
 
@@ -15,6 +16,7 @@ brew install --cask claude-desktop
 | Formula | Description | Platforms |
 | --- | --- | --- |
 | `openrgb` | [OpenRGB](https://openrgb.org/) RGB lighting control | Linux |
+| `pangolin-cli` | [Pangolin](https://pangolin.net/) client (`pangolin`) for connecting to Pangolin sites | Linux, macOS |
 
 ## Casks
 
