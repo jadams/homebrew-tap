@@ -1,9 +1,9 @@
 cask "claude-desktop" do
   arch arm: "arm64", intel: "amd64"
 
-  version "19.39161.1"
-  sha256 arm64_linux:  "44502ea206a4413e3e0c6d0ebeb39ef965d5c13b424e39b287615bded08ef956",
-         x86_64_linux: "fc80a4bbbdc1ad98290f1969619321b54faf19d309dbd1ec4996f17d528f464c"
+  version "19.39161.4"
+  sha256 arm64_linux:  "fa8e899133d9e52571f5feb9e8982fa92151b600947d5c7e4ee49bb0b1d49cf5",
+         x86_64_linux: "ddd61c133cdafbc7b025a6ef030efe71c2fc99fb78bab394f346dba8a4a686a5"
 
   url "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_#{version}_#{arch}.deb"
   name "Claude"
@@ -15,8 +15,8 @@ cask "claude-desktop" do
     regex(/^Version:\s*v?(\d+(?:\.\d+)+)$/i)
   end
 
-  # `tar` needs these to unpack the `.deb`'s `data.tar.xz` or `data.tar.zst`; many systems lack them.
-  depends_on formula: ["xz", "zstd"]
+  # `tar` needs `xz` to unpack the `.deb`'s `data.tar.xz`; many systems lack it.
+  depends_on formula: "xz"
   depends_on :linux
   # Keep the `.deb` as downloaded; `preflight_steps` unpack it without `unar`.
   container type: :naked
@@ -39,7 +39,6 @@ cask "claude-desktop" do
             [ -n "$size" ] || { echo "no data.tar in $f" >&2; exit 1; }
             case "$name" in
               data.tar.xz) z=-J ;;
-              data.tar.zst) z=--zstd ;;
               data.tar.gz) z=-z ;;
               data.tar) z= ;;
               *) z=skip ;;
