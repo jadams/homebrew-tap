@@ -15,8 +15,8 @@ cask "claude-desktop" do
     regex(/^Version:\s*v?(\d+(?:\.\d+)+)$/i)
   end
 
-  # `tar` needs these to unpack the `.deb`'s `data.tar.xz` or `data.tar.zst`; many systems lack them.
-  depends_on formula: ["xz", "zstd"]
+  # `tar` needs `xz` to unpack the `.deb`'s `data.tar.xz`; many systems lack it.
+  depends_on formula: "xz"
   depends_on :linux
   # Keep the `.deb` as downloaded; `preflight_steps` unpack it without `unar`.
   container type: :naked
@@ -39,7 +39,6 @@ cask "claude-desktop" do
             [ -n "$size" ] || { echo "no data.tar in $f" >&2; exit 1; }
             case "$name" in
               data.tar.xz) z=-J ;;
-              data.tar.zst) z=--zstd ;;
               data.tar.gz) z=-z ;;
               data.tar) z= ;;
               *) z=skip ;;
