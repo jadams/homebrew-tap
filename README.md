@@ -29,6 +29,9 @@ brew install --cask claude-desktop
 The [`brew bump`](.github/workflows/bump.yml) workflow runs daily (and on demand from the Actions tab).
 It uses each package's `livecheck` block to find new upstream versions and opens a pull request per
 outdated formula or cask, which the `brew test-bot` workflow then builds and tests.
+When the tests pass, the [`Merge bump PRs`](.github/workflows/automerge.yml) workflow squash-merges
+the pull request. It leaves alone any bump pull request with commits that `brew bump` didn't make, so
+a bump that needed a manual fix waits for you.
 
 For those pull requests to trigger the tests, add a fine-grained personal access token for this
 repository (Contents, Pull requests and Workflows: read and write) as the `BUMP_TOKEN` secret.

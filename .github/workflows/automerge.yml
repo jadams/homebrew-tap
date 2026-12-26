@@ -1,0 +1,78 @@
+# Merges the version bump pull requests that the `brew bump` workflow opens, once `brew test-bot`
+# passes on them. A pull request is merged only if all of these hold:
+#   - its branch is in this repository and is named `bump-*`, as `brew bump` names it;
+#   - every commit on it was made by the `brew bump` workflow (authored and committed as
+#     github-actions[bot]), so a bump someone has pushed fixes to waits for a person;
+#   - the tests passed on the commit that is its head now.
+# It runs from main and never checks out the pull request's code.
+name: Merge bump PRs
+
+on:
+  workflow_run:
+    workflows:
+      - brew test-bot
+    types:
+      - completed
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'bump-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge the pull request
+        env:
+          # Merging with BUMP_TOKEN lets the push to main start the tests there; pushes made with
+          # GITHUB_TOKEN don't start workflows.
+          GH_TOKEN: ${{ secrets.BUMP_TOKEN || secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+          BOT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          pr="$(gh api "repos/$REPO/pulls?state=open&head=$OWNER:$BRANCH" --jq '.[0] // empty')"
+          if [[ -z "$pr" ]]; then
+            echo "No open pull request for $BRANCH."
+            exit 0
+          fi
+          number="$(jq -r .number <<<"$pr")"
+          head_sha="$(jq -r .head.sha <<<"$pr")"
+          base="$(jq -r .base.ref <<<"$pr")"
+          default_branch="$(gh api "repos/$REPO" --jq .default_branch)"
+
+          if [[ "$base" != "$default_branch" ]]; then
+            echo "PR #$number targets $base, not $default_branch; leaving it."
+            exit 0
+          fi
+          if [[ "$head_sha" != "$TESTED_SHA" ]]; then
+            echo "PR #$number has commits newer than the tested $TESTED_SHA; leaving it."
+            exit 0
+          fi
+
+          others="$(gh api "repos/$REPO/pulls/$number/commits?per_page=100" \
+            --jq "[.[] | select(.commit.author.email != \"$BOT_EMAIL\" or
+                                .commit.committer.email != \"$BOT_EMAIL\")] | length")"
+          if [[ "$others" != 0 ]]; then
+            echo "PR #$number has $others commit(s) not made by brew bump; leaving it for a person."
+            exit 0
+          fi
+
+          title="$(jq -r .title <<<"$pr")"
+          gh api -X PUT "repos/$REPO/pulls/$number/merge" \
+            -f merge_method=squash \
+            -f sha="$head_sha" \
+            -f commit_title="$title (#$number)" \
+            -f commit_message="Merged automatically after brew test-bot passed."
+          echo "Merged PR #$number."
