@@ -8,8 +8,8 @@ Custom Homebrew formulae and casks.
 brew tap jadams/tap
 brew install openrgb
 brew install pangolin-cli
+brew install tailremote
 brew install --cask claude-desktop
-brew install --cask tailremote
 ```
 
 ## Formulae
@@ -18,13 +18,13 @@ brew install --cask tailremote
 | --- | --- | --- |
 | `openrgb` | [OpenRGB](https://openrgb.org/) RGB lighting control | Linux |
 | `pangolin-cli` | [Pangolin](https://pangolin.net/) client (`pangolin`) for connecting to Pangolin sites | Linux, macOS |
+| `tailremote` | [TailRemote](https://tailremote.com/) remote desktop host for Wayland, viewed in a browser over Tailscale or LAN | Linux |
 
 ## Casks
 
 | Cask | Description | Platforms |
 | --- | --- | --- |
 | `claude-desktop` | [Claude Desktop](https://code.claude.com/docs/en/desktop-linux), repackaged from Anthropic's Linux `.deb` | Linux (x86_64, arm64) |
-| `tailremote` | [TailRemote](https://tailremote.com/) remote desktop host over Tailscale and LAN | macOS (Apple Silicon) |
 
 ## Automatic updates
 

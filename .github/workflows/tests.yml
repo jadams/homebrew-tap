@@ -1,7 +1,6 @@
-# Based on the workflow `brew tap-new` generates. Formulae and Linux casks are tested in Homebrew's
-# Ubuntu container. macOS casks are tested on a macOS runner, because test-bot skips casks that
-# don't support the system it runs on. Pull requests test what they change; pushes to main and
-# manual runs test every formula and cask in the tap.
+# Based on the workflow `brew tap-new` generates. Everything in this tap is Linux-only,
+# so it runs only in Homebrew's Ubuntu container. Pull requests test what they change;
+# pushes to main and manual runs test every formula and cask in the tap.
 name: brew test-bot
 
 on:
@@ -109,50 +108,3 @@ jobs:
         with:
           name: bottles_ubuntu-latest
           path: '*.bottle.*'
-
-  macos-casks:
-    runs-on: macos-26
-    permissions:
-      actions: read
-      checks: read
-      contents: read
-      pull-requests: read
-    steps:
-      - name: Set up Homebrew
-        id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - run: brew test-bot --only-cleanup-before
-
-      - run: brew test-bot --only-setup
-
-      - run: brew test-bot --only-packages-detect
-        id: packages-detect
-        if: github.event_name == 'pull_request'
-
-      - name: Choose casks to test
-        id: packages
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
-          DETECTED_CASKS: ${{ steps.packages-detect.outputs.testing_casks }}
-        run: |
-          if [[ "$EVENT_NAME" == "pull_request" ]]
-          then
-            casks="$DETECTED_CASKS"
-          else
-            casks="$(find "$(brew --repository "$TAP_NAME")/Casks" -name '*.rb' -exec basename {} .rb \; |
-                     sed "s|^|$TAP_NAME/|" | sort | paste -sd, -)"
-          fi
-          echo "testing_casks=$casks" >> "$GITHUB_OUTPUT"
-
-      - run: |
-          brew test-bot --only-casks \
-            --testing-casks="$TESTING_CASKS" \
-            --added-casks="$ADDED_CASKS"
-        if: steps.packages.outputs.testing_casks != ''
-        env:
-          TESTING_CASKS: ${{ steps.packages.outputs.testing_casks }}
-          ADDED_CASKS: ${{ steps.packages-detect.outputs.added_casks }}
