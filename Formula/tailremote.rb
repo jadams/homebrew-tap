@@ -51,6 +51,19 @@ class Tailremote < Formula
               "ExecStart=/bin/sh -c 'PATH=\"$$PATH:#{HOMEBREW_PREFIX}/bin\" exec #{opt_bin}/tailremote up'"
     inreplace "linux/packaging/waybar-tailremote.sh", "/usr/share/tailremote", opt_pkgshare
 
+    # TailRemote only runs a root-owned `tailscale`, so also let it use Homebrew's. That trusts nothing
+    # new: whoever can replace Homebrew's `tailscale` can replace this `tailremote` too.
+    inreplace "linux/src/tr_tailscale.c",
+              "    return false;\n}\n\nbool tr_tailscale_is_installed(void) {",
+              <<~C.chomp
+                    const char *brewed = "#{HOMEBREW_PREFIX}/opt/tailscale/bin/tailscale";
+                    int len = snprintf(out, cap, "%s", brewed);
+                    return len > 0 && (size_t)len < cap && access(brewed, X_OK) == 0;
+                }
+
+                bool tr_tailscale_is_installed(void) {
+              C
+
     # The built-in updater would install the distribution's package next to this one.
     inreplace "linux/src/host/tr_update.c", "return tr_update_platform_key_at(NULL);", "return NULL;"
     inreplace %w[
@@ -82,8 +95,10 @@ class Tailremote < Formula
       Run `brew services start tailremote` from your Wayland session (X11 is not supported),
       then `tailremote status` for the address to open in a browser.
 
-      Tailscale mode needs Tailscale installed from your system's packages: TailRemote
-      ignores a Homebrew one because it only trusts a root-owned `tailscale`.
+      Tailscale mode works with Homebrew's Tailscale or your system's. `tailscaled` has to run
+      as root, and your user needs permission to change its settings:
+        sudo "$(command -v tailscale)" set --operator="$USER"
+
       To use a LAN or another VPN instead, run `tailremote direct on`.
 
       Virtual displays on GNOME and KDE are not available in this build because they need
