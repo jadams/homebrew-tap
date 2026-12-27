@@ -1,6 +1,10 @@
 # Based on the workflow `brew tap-new` generates. Everything in this tap is Linux-only,
 # so it runs only in Homebrew's Ubuntu container. Pull requests test what they change;
 # pushes to main and manual runs test every formula and cask in the tap.
+#
+# Pull requests also build any formula that has no bottle yet. When the tests pass, `publish-bottles`
+# uploads the bottles they built to GitHub Releases and commits the matching `bottle` blocks to the
+# pull request's branch, so merging it is all it takes to release them.
 name: brew test-bot
 
 on:
@@ -27,6 +31,8 @@ jobs:
       checks: read
       contents: read
       pull-requests: read
+    outputs:
+      testing_formulae: ${{ steps.packages.outputs.testing_formulae }}
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
@@ -64,7 +70,11 @@ jobs:
         run: |
           if [[ "$EVENT_NAME" == "pull_request" ]]
           then
-            formulae="$DETECTED_FORMULAE"
+            tap_dir="$(brew --repository "$TAP_NAME")"
+            unbottled="$(grep -L '^  bottle do' "$tap_dir"/Formula/*.rb | xargs -r -n1 basename -s .rb |
+                         sed "s|^|$TAP_NAME/|" || true)"
+            formulae="$(printf '%s\n' "${DETECTED_FORMULAE//,/$'\n'}" "$unbottled" |
+                        sed '/^$/d' | sort -u | paste -sd, -)"
             casks="$DETECTED_CASKS"
           else
             tap_dir="$(brew --repository "$TAP_NAME")"
@@ -108,3 +118,64 @@ jobs:
         with:
           name: bottles_ubuntu-latest
           path: '*.bottle.*'
+
+  publish-bottles:
+    needs: test-bot
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.test-bot.outputs.testing_formulae != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download the bottles
+        run: gh run download "$GITHUB_RUN_ID" --name bottles_ubuntu-latest --dir "$RUNNER_TEMP/bottles"
+
+      # Pushing with GITHUB_TOKEN doesn't start the tests again, which would build new bottles.
+      - name: Upload the bottles and commit their checksums
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_GIT_NAME: github-actions[bot]
+          HOMEBREW_GIT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          tap_dir="$(brew --repository "$TAP_NAME")"
+          git -C "$tap_dir" fetch origin "refs/heads/$HEAD_REF"
+          if [[ "$(git -C "$tap_dir" rev-parse FETCH_HEAD)" != "$HEAD_SHA" ]]
+          then
+            echo "$HEAD_REF has newer commits than the tested $HEAD_SHA; not publishing."
+            exit 0
+          fi
+          git -C "$tap_dir" checkout --force -B "publish-bottles" FETCH_HEAD
+
+          cd "$RUNNER_TEMP/bottles"
+          # An earlier run of this pull request may have uploaded the same file, and uploads can't
+          # replace one. This never removes a bottle that main uses: `brew bottle` gives a rebuild of
+          # a version main already has a bottle for a new file name.
+          jq -r '.[].bottle | (.root_url | split("/") | last) as $tag | .tags[] | [$tag, .filename] | @tsv' \
+            ./*.json |
+            while IFS=$'\t' read -r tag file
+            do
+              if git -C "$tap_dir" grep -qF "$tag" origin/main -- Formula && [[ "$file" != *.bottle.[0-9]* ]]
+              then
+                echo "::error::main already uses a bottle from $tag"
+                exit 1
+              fi
+              gh release delete-asset "$tag" "$file" --yes || true
+            done
+
+          brew pr-upload --verbose
+          git -C "$tap_dir" push origin "HEAD:refs/heads/$HEAD_REF"
