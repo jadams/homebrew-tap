@@ -10,6 +10,7 @@ brew install openrgb
 brew install pangolin-cli
 brew install tailremote
 brew install --cask claude-desktop
+brew install --cask strata
 ```
 
 ## Formulae
@@ -25,6 +26,7 @@ brew install --cask claude-desktop
 | Cask | Description | Platforms |
 | --- | --- | --- |
 | `claude-desktop` | [Claude Desktop](https://code.claude.com/docs/en/desktop-linux), repackaged from Anthropic's Linux `.deb` | Linux (x86_64, arm64) |
+| `strata` | [Strata](https://github.com/Niko1221/Strata) command-line tool for running language models locally, without the desktop app | Linux (x86_64, arm64) |
 
 ## Bottles
 
