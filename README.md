@@ -26,6 +26,12 @@ brew install --cask claude-desktop
 | --- | --- | --- |
 | `claude-desktop` | [Claude Desktop](https://code.claude.com/docs/en/desktop-linux), repackaged from Anthropic's Linux `.deb` | Linux (x86_64, arm64) |
 
+## Bottles
+
+Formulae install from prebuilt bottles on x86_64 Linux and build from source elsewhere. When the
+tests pass on a pull request, the [`brew test-bot`](.github/workflows/tests.yml) workflow uploads the
+bottles it built to this repository's releases and commits their checksums to the pull request.
+
 ## Automatic updates
 
 The [`brew bump`](.github/workflows/bump.yml) workflow runs daily (and on demand from the Actions tab).

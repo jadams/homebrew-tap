@@ -10,6 +10,12 @@ class Tailremote < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/jadams/homebrew-tap/releases/download/tailremote-2.5.1"
+    rebuild 1
+    sha256 x86_64_linux: "cf11eaed0468ae9b3092c32af282b97177a4407de5c9404a48e8c1384d874721"
+  end
+
   depends_on "cmake" => :build
   depends_on "libdrm" => :build
   depends_on "ninja" => :build

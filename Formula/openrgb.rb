@@ -11,6 +11,12 @@ class Openrgb < Formula
     regex(/^release[._-]v?(\d+(?:\.\d+)+)$/i)
   end
 
+  bottle do
+    root_url "https://github.com/jadams/homebrew-tap/releases/download/openrgb-1.1"
+    rebuild 1
+    sha256 cellar: :any, x86_64_linux: "0933ff792e2a931288daa3ebe2f6f850ef6127a95453075009b23fcd5682667e"
+  end
+
   depends_on "pkgconf" => :build
   depends_on "qttools" => :build
   depends_on "hidapi"

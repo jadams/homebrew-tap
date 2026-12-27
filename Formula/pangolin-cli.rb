@@ -6,6 +6,12 @@ class PangolinCli < Formula
   license "AGPL-3.0-only"
   head "https://github.com/fosrl/cli.git", branch: "main"
 
+  bottle do
+    root_url "https://github.com/jadams/homebrew-tap/releases/download/pangolin-cli-0.24.3"
+    rebuild 1
+    sha256 cellar: :any, x86_64_linux: "bc5ab27b3ab896e91ee5fc732a81f7cd4cab1eaf518778f79d0a0e4c5172b5f1"
+  end
+
   depends_on "go" => :build
 
   def install
