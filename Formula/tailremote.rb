@@ -109,6 +109,14 @@ class Tailremote < Formula
 
       Virtual displays on GNOME and KDE are not available in this build because they need
       libei, which Homebrew doesn't have.
+
+      NVIDIA's encoder (NVENC) needs your system's driver libraries, which Homebrew's loader
+      doesn't search. Point the service at the directory holding libcuda.so.1:
+        mkdir -p ~/.config/systemd/user/tailremote-host.service.d
+        printf '[Service]\\nEnvironment=LD_LIBRARY_PATH=%s\\n' \\
+          "$(dirname "$(ldconfig -p | awk '/libcuda.so.1 /{print $NF; exit}')")" \\
+          > ~/.config/systemd/user/tailremote-host.service.d/nvidia.conf
+        systemctl --user daemon-reload && brew services restart tailremote
     EOS
   end
 
