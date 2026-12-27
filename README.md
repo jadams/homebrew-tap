@@ -9,6 +9,7 @@ brew tap jadams/tap
 brew install openrgb
 brew install pangolin-cli
 brew install --cask claude-desktop
+brew install --cask tailremote
 ```
 
 ## Formulae
@@ -23,6 +24,7 @@ brew install --cask claude-desktop
 | Cask | Description | Platforms |
 | --- | --- | --- |
 | `claude-desktop` | [Claude Desktop](https://code.claude.com/docs/en/desktop-linux), repackaged from Anthropic's Linux `.deb` | Linux (x86_64, arm64) |
+| `tailremote` | [TailRemote](https://tailremote.com/) remote desktop host over Tailscale and LAN | macOS (Apple Silicon) |
 
 ## Automatic updates
 
