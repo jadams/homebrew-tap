@@ -1,8 +1,8 @@
 class PangolinCli < Formula
   desc "Pangolin client for connecting to Pangolin sites and resources"
   homepage "https://pangolin.net/"
-  url "https://github.com/fosrl/cli/archive/refs/tags/0.24.3.tar.gz"
-  sha256 "6da76ce7cbb74819e9a87305fa93f127e09b615c8f3fbd5364f3cbf2038d8ec1"
+  url "https://github.com/fosrl/cli/archive/refs/tags/0.25.0.tar.gz"
+  sha256 "57c2afbd826f662459930e0a1659c68def01070d5dfa1e66945f5247f589f08c"
   license "AGPL-3.0-only"
   head "https://github.com/fosrl/cli.git", branch: "main"
 
