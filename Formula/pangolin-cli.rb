@@ -1,15 +1,14 @@
 class PangolinCli < Formula
   desc "Pangolin client for connecting to Pangolin sites and resources"
   homepage "https://pangolin.net/"
-  url "https://github.com/fosrl/cli/archive/refs/tags/0.24.3.tar.gz"
-  sha256 "6da76ce7cbb74819e9a87305fa93f127e09b615c8f3fbd5364f3cbf2038d8ec1"
+  url "https://github.com/fosrl/cli/archive/refs/tags/0.25.0.tar.gz"
+  sha256 "57c2afbd826f662459930e0a1659c68def01070d5dfa1e66945f5247f589f08c"
   license "AGPL-3.0-only"
   head "https://github.com/fosrl/cli.git", branch: "main"
 
   bottle do
-    root_url "https://github.com/jadams/homebrew-tap/releases/download/pangolin-cli-0.24.3"
-    rebuild 1
-    sha256 cellar: :any, x86_64_linux: "bc5ab27b3ab896e91ee5fc732a81f7cd4cab1eaf518778f79d0a0e4c5172b5f1"
+    root_url "https://github.com/jadams/homebrew-tap/releases/download/pangolin-cli-0.25.0"
+    sha256 cellar: :any, x86_64_linux: "bb025cc6ea4c781daaee0fe7f61796279f453d68063b23f3251399acf7789290"
   end
 
   depends_on "go" => :build
