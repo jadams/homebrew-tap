@@ -7,9 +7,8 @@ class PangolinCli < Formula
   head "https://github.com/fosrl/cli.git", branch: "main"
 
   bottle do
-    root_url "https://github.com/jadams/homebrew-tap/releases/download/pangolin-cli-0.24.3"
-    rebuild 1
-    sha256 cellar: :any, x86_64_linux: "bc5ab27b3ab896e91ee5fc732a81f7cd4cab1eaf518778f79d0a0e4c5172b5f1"
+    root_url "https://github.com/jadams/homebrew-tap/releases/download/pangolin-cli-0.25.0"
+    sha256 cellar: :any, x86_64_linux: "bb025cc6ea4c781daaee0fe7f61796279f453d68063b23f3251399acf7789290"
   end
 
   depends_on "go" => :build
