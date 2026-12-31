@@ -1,8 +1,8 @@
 class Tailremote < Formula
   desc "Remote desktop host for Wayland, viewed in a browser over Tailscale or LAN"
   homepage "https://tailremote.com/"
-  url "https://github.com/LewisOrton/tailremote/archive/refs/tags/v2.5.1.tar.gz"
-  sha256 "7a08607488d5c9c4dcac6c615f8e23a891b88fad2ec89601b18bc82e8b39472c"
+  url "https://github.com/LewisOrton/tailremote/archive/refs/tags/v2.6.1.tar.gz"
+  sha256 "8d630163fe8e95437c0faca1af1fde88282b75233153b10692e48786f7300d89"
   license "AGPL-3.0-only"
 
   livecheck do
@@ -11,9 +11,8 @@ class Tailremote < Formula
   end
 
   bottle do
-    root_url "https://github.com/jadams/homebrew-tap/releases/download/tailremote-2.5.1"
-    rebuild 2
-    sha256 x86_64_linux: "b016128fd1d27a5d74fcc5954c9895167cb2ad5a570f95cd36b7f255bf9569f2"
+    root_url "https://github.com/jadams/homebrew-tap/releases/download/tailremote-2.6.1"
+    sha256 x86_64_linux: "68ff444128fb48f6dff1496a6b1c714f300c646d0df1c76360708c6223baade2"
   end
 
   depends_on "cmake" => :build
@@ -72,8 +71,10 @@ class Tailremote < Formula
 
     # The built-in updater would install the distribution's package next to this one.
     inreplace "linux/src/host/tr_update.c", "return tr_update_platform_key_at(NULL);", "return NULL;"
+    inreplace "linux/src/cli/tr_cli_service.c",
+              "Use the release link to download the update.",
+              "Run `brew upgrade tailremote`."
     inreplace %w[
-      linux/src/cli/tr_cli_service.c
       linux/src/host/tr_host.c
       linux/src/host/tr_host_status.c
     ], "Download the latest release from GitHub.", "Run `brew upgrade tailremote`."
