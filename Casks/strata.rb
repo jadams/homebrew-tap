@@ -2,9 +2,9 @@ cask "strata" do
   arch arm: "aarch64", intel: "x86_64"
 
   # The release's version, then the version of the command-line package inside it ("Control").
-  version "0.2.46,0.1.98"
-  sha256 arm64_linux:  "62682487bb0ddfc25f449f6ea1efaefb6b33ad6e2881edad377e2b1ea3b1cc9b",
-         x86_64_linux: "30abf11c5e81b180e527f59200f690856aded0c34424aad38ad275dfe5c04f3e"
+  version "0.2.48,0.1.100"
+  sha256 arm64_linux:  "093e3049442f768960bcf12edf2e2337e01a7c169e4ee6261075cb0ea126af24",
+         x86_64_linux: "6c1d3e57704e67c0ee0646996bb883c764f1bdb54a37b459924371fb970a90f8"
 
   url "https://github.com/Niko1221/Strata/releases/download/v#{version.csv.first}/strata-control-#{version.csv.second}-linux-#{arch}.tar.gz"
   name "Strata"
