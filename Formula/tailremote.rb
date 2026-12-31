@@ -72,8 +72,10 @@ class Tailremote < Formula
 
     # The built-in updater would install the distribution's package next to this one.
     inreplace "linux/src/host/tr_update.c", "return tr_update_platform_key_at(NULL);", "return NULL;"
+    inreplace "linux/src/cli/tr_cli_service.c",
+              "Use the release link to download the update.",
+              "Run `brew upgrade tailremote`."
     inreplace %w[
-      linux/src/cli/tr_cli_service.c
       linux/src/host/tr_host.c
       linux/src/host/tr_host_status.c
     ], "Download the latest release from GitHub.", "Run `brew upgrade tailremote`."
