@@ -11,8 +11,8 @@ class Tailremote < Formula
   end
 
   bottle do
-    root_url "https://github.com/jadams/homebrew-tap/releases/download/tailremote-2.6.1"
-    sha256 x86_64_linux: "68ff444128fb48f6dff1496a6b1c714f300c646d0df1c76360708c6223baade2"
+    root_url "https://github.com/jadams/homebrew-tap/releases/download/tailremote-2.6.2"
+    sha256 x86_64_linux: "f3a60f75899d9968a0963316581efd16bbe171582e4616616d4a4f8bec348d7c"
   end
 
   depends_on "cmake" => :build
