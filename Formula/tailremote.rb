@@ -1,8 +1,8 @@
 class Tailremote < Formula
   desc "Remote desktop host for Wayland, viewed in a browser over Tailscale or LAN"
   homepage "https://tailremote.com/"
-  url "https://github.com/LewisOrton/tailremote/archive/refs/tags/v2.6.1.tar.gz"
-  sha256 "8d630163fe8e95437c0faca1af1fde88282b75233153b10692e48786f7300d89"
+  url "https://github.com/LewisOrton/tailremote/archive/refs/tags/v2.6.2.tar.gz"
+  sha256 "ca3475efc99fc9058375b4eba69d5424589b19e8c50e7cd99678e127451418ff"
   license "AGPL-3.0-only"
 
   livecheck do
@@ -11,8 +11,8 @@ class Tailremote < Formula
   end
 
   bottle do
-    root_url "https://github.com/jadams/homebrew-tap/releases/download/tailremote-2.6.1"
-    sha256 x86_64_linux: "68ff444128fb48f6dff1496a6b1c714f300c646d0df1c76360708c6223baade2"
+    root_url "https://github.com/jadams/homebrew-tap/releases/download/tailremote-2.6.2"
+    sha256 x86_64_linux: "f3a60f75899d9968a0963316581efd16bbe171582e4616616d4a4f8bec348d7c"
   end
 
   depends_on "cmake" => :build
