@@ -1,8 +1,8 @@
 class Tailremote < Formula
   desc "Remote desktop host for Wayland, viewed in a browser over Tailscale or LAN"
   homepage "https://tailremote.com/"
-  url "https://github.com/LewisOrton/tailremote/archive/refs/tags/v2.6.1.tar.gz"
-  sha256 "8d630163fe8e95437c0faca1af1fde88282b75233153b10692e48786f7300d89"
+  url "https://github.com/LewisOrton/tailremote/archive/refs/tags/v2.6.2.tar.gz"
+  sha256 "ca3475efc99fc9058375b4eba69d5424589b19e8c50e7cd99678e127451418ff"
   license "AGPL-3.0-only"
 
   livecheck do
